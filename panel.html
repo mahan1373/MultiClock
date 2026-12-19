@@ -1,0 +1,573 @@
+<!doctype html>
+<html lang="fa" dir="rtl">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title data-en="Clock settings">تنظیمات ساعت</title>
+<style>
+*{box-sizing:border-box}body{margin:0 auto;padding:24px 16px 70px;max-width:570px;background:#0b1521;color:#f1f7fc;font:16px/1.9 Tahoma,Arial,sans-serif}
+header{display:flex;align-items:center;gap:14px}h1{font-size:24px;margin:0}h2{font-size:18px;margin:0 0 12px;color:#75e4c4}
+section{padding:18px;background:#142437;border:1px solid #293d51;border-radius:20px;margin-top:16px}
+input,select,button{font:inherit;min-height:46px;color:inherit;background:#0b1929;border:1px solid #3c5269;border-radius:11px;padding:7px 10px;width:100%}
+button{background:#75e4c4;color:#0b1929;font-weight:bold;cursor:pointer;border:none}
+button:disabled{opacity:.55}input,select{margin:5px 0 10px}input[type=checkbox]{width:22px;min-height:22px;accent-color:#75e4c4;margin:0}
+.row{display:flex;gap:8px;align-items:center;padding:6px 0;border-top:1px solid #293d51}
+.row label{display:flex;align-items:center;gap:10px;flex:1}
+.row button{width:44px;background:#233951;color:white}
+.row .seconds,#interval{width:68px;margin:0;text-align:center;padding:6px 3px;direction:ltr}
+.row .timing{display:flex;align-items:center;gap:4px;font-size:14px}
+@media(max-width:420px){.row{display:grid;grid-template-columns:1fr 44px 44px}.row label{grid-column:1/-1}.row .timing{padding-inline-start:32px}}
+.grid{display:grid;grid-template-columns:1fr 1fr;gap:8px}
+small,p{color:#bacbdb;font-size:14px}summary{cursor:pointer}progress{width:100%;accent-color:#75e4c4}
+output:not(:empty){position:fixed;bottom:14px;left:5%;right:5%;margin:auto;max-width:500px;background:#fff2cc;color:#102031;padding:12px;border-radius:12px;text-align:center;box-shadow:0 3px 20px #0006}
+a{color:#75e4c4}input[type=file]{font-size:13px}#pin{letter-spacing:4px;text-align:center}
+header{flex-wrap:wrap;gap:10px}#language{width:auto;margin-inline-start:auto;direction:ltr}
+.grid select,.row label{min-width:0}.row input{flex-shrink:0}
+.alarm{border-top:1px solid #38516a;padding:14px 0}
+.alarmTop{display:flex;align-items:center;gap:8px;flex-wrap:wrap}
+.alarmTop input[type=time]{width:auto;min-width:0;flex:1;font-size:21px;margin:0}
+.alarmTop label{display:flex;gap:5px;align-items:center;font-size:14px}
+.alarmTop button{width:auto;color:#ffb6ad;background:transparent;font-size:14px}
+.days{display:grid;grid-template-columns:repeat(7,minmax(0,1fr));gap:3px;margin-top:12px}
+.days button{font-size:13px;font-weight:normal;min-height:40px;padding:3px 0}
+.days [aria-pressed=false]{background:#243951;color:#d4deed}
+#alarmNow{position:sticky;top:6px;z-index:2;border-color:#75e4c4;box-shadow:0 6px 16px #0007}
+#alarmNow button{line-height:1.4}#addAlarm,#snooze{background:#28485a;color:#c9fff0}
+#alarms:empty+small{display:block;margin-bottom:12px}
+#alarms:not(:empty)+small{display:none}
+.alarmTop input[role=switch]{appearance:none;border:0;border-radius:20px;position:relative;background:#405675;width:40px;height:24px;padding:0;cursor:pointer}
+.alarmTop input[role=switch]:before{content:"";position:absolute;background:white;width:18px;height:18px;border-radius:50%;top:3px;left:3px}
+.alarmTop input[role=switch]:checked{background:#75e4c4}
+.alarmTop input[role=switch]:checked:before{left:19px;background:#102031}
+.alarmTop input[type=time]{max-width:175px;font-size:18px}
+@media(max-width:420px){.alarmTop{gap:4px}.alarmTop button{padding:5px}.alarmTop input[type=time]{padding:4px;font-size:16px}.days button{font-size:12px}}
+#mapBox{position:relative;overflow:hidden;height:230px;border-radius:12px;background:#233951;direction:ltr;touch-action:pan-y}
+#tiles{position:absolute;inset:0;cursor:crosshair}
+#tiles img{position:absolute;width:256px;height:256px;pointer-events:none}
+#mapBox button{position:absolute;left:8px;width:44px;background:#142437;color:white;font-size:20px;line-height:1}
+#mapBox a{position:absolute;bottom:0;right:0;background:#142437;font-size:12px;padding:1px 5px}
+#marker{position:absolute;left:50%;top:50%;transform:translate(-50%,-50%);width:18px;height:18px;border:3px solid white;background:#ed4c35;border-radius:50%;box-shadow:0 1px 5px #0009;pointer-events:none}
+#location .grid label{min-width:0}
+</style>
+<header><svg width="48" height="48" viewBox="0 0 48 48" fill="none" stroke="#75e4c4" stroke-width="3" stroke-linecap="round"><circle cx="24" cy="24" r="20"/><path d="M24 11v13l10 6"/></svg><div><h1><span data-en="My clock">ساعت من</span></h1><small><span data-en="Display and connection">تنظیمات نمایشگر و اتصال</span></small></div><select id="language" aria-label="زبان / Language"><option value="fa" lang="fa">فارسی</option><option value="en" lang="en">English</option></select></header>
+<form id="login"><section>
+<label><span data-en="4-digit PIN shown on the clock">کد ۴ رقمی روی ساعت</span><input required id="pin" inputmode="numeric" type="password" dir="ltr" pattern="[0-9]{4}" maxlength="4" autocomplete="off"></label>
+<p><span data-en="WiFi Setup shows the PIN automatically. Once connected, see the Room page or hold PAGE for 5 seconds. Restart the clock for a new PIN. Sign in only on a trusted local network.">در حالت راه‌اندازی وای‌فای کد روی ساعت دیده می‌شود. پس از اتصال، صفحهٔ دما و رطوبت اتاق را ببینید یا دکمهٔ صفحه را ۵ ثانیه نگه دارید. برای دریافت کد تازه دستگاه را دوباره روشن کنید. فقط در شبکهٔ محلی مورد اعتماد وارد شوید.</span></p>
+<button><span data-en="Sign in">ورود به تنظیمات</span></button></section></form>
+<main hidden id="app">
+<section id="alarmNow" hidden role="status">
+<h2 id="alarmTitle"></h2><div id="countdown" dir="ltr" style="text-align:center;font-size:26px;font-variant-numeric:tabular-nums;color:#ffcd72"></div>
+<div class="grid"><button type="button" id="stop" data-en="Stop">قطع زنگ</button><button type="button" id="snooze" data-en="Snooze 5 min">۵ دقیقه بعد</button></div>
+</section>
+<form id="settings">
+<section id="timeRecovery" hidden>
+<h2 data-en="Waiting for network time">در انتظار ساعت اینترنتی</h2>
+<p data-en="If NTP is unavailable, use this device’s clock until the next successful sync.">اگر NTP پاسخ نمی‌دهد، تا همگام‌سازی بعدی می‌توانید زمان را از همین گوشی بگیرید.</p>
+<button id="phoneTime" type="button" data-en="Set time from this device">تنظیم از روی گوشی</button>
+</section>
+<section>
+<h2 data-en="Alarms">زنگ‌های هشدار</h2>
+<p data-en="Alarms repeat weekly in your home city’s time zone. Choose the days, then save. Each alarm rings for one minute.">زنگ‌ها هر هفته به وقت شهر اصلی تکرار می‌شوند. روزها را انتخاب و تنظیمات را ذخیره کنید. مدت هر زنگ یک دقیقه است.</p>
+<div id="alarms"></div><small data-en="No alarms yet">هنوز زنگی تنظیم نشده است.</small>
+<button type="button" id="addAlarm" data-en="+ Add alarm">＋ افزودن زنگ</button>
+<button style="margin-top:10px" data-en="Save settings">ذخیرهٔ تنظیمات</button>
+</section>
+<section><h2><span data-en="Time and display">زمان و نمایشگر</span></h2>
+<label><span data-en="Home city">شهر اصلی</span><select id="city"></select></label>
+<label><span data-en="Display theme">رنگ نمایشگر</span><select id="theme"><option data-en="Auto • Day from 07:00 to 19:00">خودکار • روز از ۷ تا ۱۹</option><option data-en="Day">روز</option><option data-en="Night">شب</option></select></label>
+<small><span data-en="Time syncs over the internet. Temperature is shown in degrees Celsius.">ساعت از اینترنت تنظیم می‌شود. دما بر حسب درجهٔ سانتی‌گراد است.</span></small></section>
+<section id="lighting">
+<h2 data-en="Brightness and sleep">روشنایی و خواب</h2>
+<div class="grid">
+<label><span data-en="Day (%)">روز (درصد)</span><input id="dayLevel" type="number" dir="ltr" inputmode="numeric" min="1" max="100" required></label>
+<label><span data-en="Dim (%)">شب (درصد)</span><input id="nightLevel" type="number" dir="ltr" inputmode="numeric" min="1" max="100" required></label>
+</div>
+<h2 data-en="Dim mode">حالت کم‌نور</h2>
+<p data-en="Uses night brightness with LED effects off. The board LED may briefly flash during LCD updates. Times follow your home city.">روشنایی شب اعمال و افکت چراغ‌ها خاموش می‌شود. LED داخلی ممکن است هنگام به‌روزرسانی تصویر لحظه‌ای روشن شود. زمان‌بندی به وقت شهر اصلی است.</p>
+<label><span data-en="Mode">وضعیت</span><select id="dimMode"><option data-en="Off">خاموش</option><option data-en="Always dim">همیشه کم‌نور</option><option data-en="Daily schedule">زمان‌بندی روزانه</option></select></label>
+<div id="dimTimes" hidden><div class="grid">
+<label><span data-en="From">از ساعت</span><input id="dimStart" dir="ltr" type="time" required value="22:00"></label>
+<label><span data-en="Until">تا ساعت</span><input id="dimEnd" dir="ltr" type="time" required value="07:00"></label>
+</div></div>
+<label style="display:flex;align-items:center;gap:8px;margin-top:12px"><input type="checkbox" id="sleepEnabled"><span data-en="Full sleep schedule">زمان‌بندی خواب کامل</span></label>
+<div id="sleepTimes" hidden><div class="grid">
+<label><span data-en="Lights off">خاموشی</span><input id="sleepStart" dir="ltr" type="time" required></label>
+<label><span data-en="Wake up">بیداری</span><input id="sleepEnd" dir="ltr" type="time" required></label>
+</div></div>
+<p data-en="Sleep overrides dim mode. Alarms stay active. Any button wakes the screen for 15 seconds.">در خواب کامل، نور نمایشگر حتی در بازهٔ کم‌نور خاموش می‌شود. زنگ‌ها فعال می‌مانند. هر دکمه نمایشگر را ۱۵ ثانیه روشن می‌کند.</p>
+<button data-en="Save settings">ذخیرهٔ تنظیمات</button></section>
+<section id="location"><h2 data-en="Weather location">مکان آب‌وهوا</h2>
+<p data-en="Current weather, OUT on the overview, the digital clock temperature and the 4-day forecast use this point. Your clock and alarms follow your home city.">آب‌وهوای فعلی، بخش OUT در نمای کلی، دمای ساعت دیجیتال و پیش‌بینی چهارروزه از همین نقطه گرفته می‌شوند. ساعت و زنگ‌ها به وقت شهر اصلی می‌مانند.</p>
+<div class="grid">
+<label><span data-en="Latitude">عرض جغرافیایی</span><input id="lat" dir="ltr" type="number" step="any" min="-90" max="90" required></label>
+<label><span data-en="Longitude">طول جغرافیایی</span><input id="lon" dir="ltr" type="number" step="any" min="-180" max="180" required></label>
+</div>
+<label><span data-en="LCD place name (optional, Latin letters)">نام مکان روی نمایشگر (اختیاری، با حروف انگلیسی)</span>
+<input id="placeName" dir="ltr" maxlength="20" pattern="[ -~]{0,20}" placeholder="Auto"></label>
+<small data-en="Leave blank for the nearest listed city. The clock looks it up offline.">برای نمایش نزدیک‌ترین شهر موجود در فهرست داخلی ساعت، خالی بگذارید. جست‌وجو آفلاین است.</small>
+<small><a href="https://www.geonames.org/" target="_blank" rel="noopener">GeoNames · CC BY 4.0</a></small>
+<details id="chooseMap"><summary data-en="Choose on map">انتخاب روی نقشه</summary>
+<small data-en="Tap to move the marker. Map tiles load from OpenStreetMap when online.">برای جابه‌جایی نشانگر روی نقشه بزنید. نقشه از OpenStreetMap با اینترنت گوشی بارگذاری می‌شود.</small>
+<div id="mapBox">
+<div id="tiles"></div><div id="marker"></div>
+<button id="zoomIn" type="button" style="top:8px" aria-label="Zoom in">+</button>
+<button id="zoomOut" type="button" style="top:60px" aria-label="Zoom out">−</button>
+<a href="https://www.openstreetmap.org/copyright" target="_blank" rel="noopener">© OpenStreetMap contributors</a>
+</div>
+<small id="mapError" hidden data-en="Map unavailable. Enter coordinates above or try again.">نقشه در دسترس نیست. مختصات را وارد کنید یا دوباره تلاش کنید.</small>
+</details>
+<button style="margin-top:10px" data-en="Save settings">ذخیرهٔ تنظیمات</button></section>
+<section><h2><span data-en="World clock">ساعت جهانی</span></h2><div class="grid" id="world"></div></section>
+<section><h2><span data-en="Clock pages">صفحه‌های ساعت</span></h2>
+<p data-en="Set each page to 3–300 seconds.">مدت نمایش هر صفحه را بین ۳ تا ۳۰۰ ثانیه تنظیم کنید.</p>
+<div style="display:flex;gap:8px;align-items:center"><input id="interval" type="number" min="3" max="300" inputmode="numeric" required aria-label="Seconds"><button id="applyTime" type="button" data-en="Apply seconds to all">اعمال زمان به همه</button></div>
+<p><span data-en="Select one page to keep it on screen. Use the arrows to reorder pages.">برای نمایش ثابت فقط یک صفحه را انتخاب کنید. با پیکان‌ها ترتیب را تغییر دهید.</span></p>
+<div id="pages"></div><button data-en="Save settings">ذخیرهٔ تنظیمات</button></section>
+<section><details id="wifi"><summary><span data-en="Change Wi-Fi network">تغییر شبکهٔ وای‌فای</span></summary>
+<p data-en="Choose a nearby 2.4 GHz network. Saving a new network restarts the clock.">یک شبکهٔ ۲٫۴ گیگاهرتزی نزدیک ساعت انتخاب کنید. با ذخیرهٔ شبکهٔ جدید، ساعت دوباره راه‌اندازی می‌شود.</p>
+<label><span data-en="Wi-Fi network">شبکهٔ وای‌فای</span><select id="networks"></select></label>
+<button id="rescan" type="button" style="background:#28485a;color:#c9fff0" data-en="Scan again">جست‌وجوی مجدد</button>
+<p id="scanStatus" role="status"></p>
+<label id="manualName" hidden><span data-en="Hidden network name">نام شبکهٔ مخفی</span><input dir="auto" id="ssid" maxlength="32" autocomplete="off"></label>
+<label id="networkKey" hidden><span data-en="Network password">رمز شبکه</span><input dir="ltr" id="pass" type="password" minlength="8" maxlength="63" autocomplete="new-password"></label>
+</details></section>
+<section>
+<h2 data-en="DNS settings">تنظیمات DNS</h2>
+<label><span data-en="DNS mode">روش دریافت DNS</span>
+<select id="dnsMode"><option value="auto" data-en="Automatic (DHCP)">خودکار (DHCP)</option><option value="manual" data-en="Manual">دستی</option></select></label>
+<div id="dnsFields" hidden>
+<label><span data-en="Primary DNS (IPv4)">DNS اصلی (IPv4)</span><input id="dns1" maxlength="15" dir="ltr" placeholder="1.1.1.1" autocomplete="off"></label>
+<label><span data-en="Secondary DNS (optional)">DNS دوم (اختیاری)</span><input id="dns2" maxlength="15" dir="ltr" placeholder="8.8.8.8" autocomplete="off"></label>
+</div>
+<small data-en="Changing DNS restarts the clock. The IP address still comes from DHCP.">تغییر DNS باعث راه‌اندازی مجدد ساعت می‌شود. آدرس IP همچنان خودکار دریافت می‌شود.</small>
+</section>
+<p><button><span data-en="Save settings">ذخیرهٔ تنظیمات</span></button></p></form>
+<section><details><summary><span data-en="Firmware update">به‌روزرسانی نرم‌افزار</span></summary>
+<p><span data-en="Choose only the firmware.bin file built for this clock. Keep the clock powered on until it restarts.">فقط فایل firmware.bin ساخته‌شده برای همین ساعت را انتخاب کنید. تا راه‌اندازی مجدد برق دستگاه را قطع نکنید.</span></p>
+<button type="button" id="choose" data-en="Choose firmware file" style="background:#233951;color:white;margin-bottom:10px">انتخاب فایل برنامه</button>
+<input hidden id="file" type="file" accept=".bin"><div dir="ltr" id="filename" style="overflow-wrap:anywhere"></div>
+<progress hidden id="bar" max="100"></progress><button id="ota"><span data-en="Install update">نصب نسخهٔ جدید</span></button></details></section>
+<p><span data-en="The reference rate for the Iranian rial may differ from the open market rate. Gold prices are in US dollars per troy ounce and per gram of pure gold.">نرخ ریال مرجع است و ممکن است با بازار آزاد تفاوت داشته باشد. قیمت طلا بر حسب دلار برای اونس و گرم طلای خالص است.</span></p>
+<small><span data-en="Data sources • ">منابع داده • </span><a href="https://open-meteo.com/">Open-Meteo</a> · <a href="https://www.coingecko.com/">CoinGecko</a> · <a href="https://gold-api.com/">Gold API</a> · <a href="https://github.com/fawazahmed0/exchange-api">Exchange API</a></small>
+</main><output id="msg" role="status"></output>
+<script>
+const $=id=>document.getElementById(id)
+const labels=[
+ ['ساعت دیجیتال و تقویم','Digital clock and calendar'],
+ ['ساعت عقربه‌ای','Analog clock'],
+ ['ساعت جهانی','World clock'],
+ ['آب‌وهوا','Weather'],
+ ['نرخ ارز مرجع','Reference exchange rates'],
+ ['طلای جهانی','Gold price'],
+ ['رمزارزها','Cryptocurrencies'],
+ ['دما و رطوبت اتاق','Room temperature and humidity'],
+ ['نمای کلی','Overview'],
+ ['پیش‌بینی چهارروزه','4-day forecast']
+]
+const messages={
+ badDns:['آدرس IPv4 معتبر وارد کنید.','Enter a valid IPv4 address.'],
+ dnsRestart:['برای تغییر DNS ساعت دوباره راه‌اندازی شود؟','Restart the clock to apply DNS settings?'],
+ levelError:['روشنایی شب نباید بیشتر از روز باشد.','Night brightness cannot exceed day brightness.'],
+ dimError:['ساعت شروع و پایان باید متفاوت باشند.','Choose different start and end times.'],
+ timeSet:['زمان از گوشی دریافت شد.','Time set from this device.'],
+ alreadySet:['زمان قبلاً تنظیم شده است.','Clock already set.'],
+ scanning:['در حال جست‌وجوی شبکه‌ها…','Scanning nearby networks…'],
+ scanFailed:['جست‌وجو انجام نشد. دوباره تلاش کنید.','Scan failed. Try again.'],
+ noNetworks:['شبکه‌ای پیدا نشد. جست‌وجو را تکرار کنید یا نام شبکهٔ مخفی را وارد کنید.','No networks found. Scan again or enter a hidden network.'],
+ days:['برای هر زنگ دست‌کم یک روز انتخاب کنید.','Select at least one day for each alarm.'],
+ ringing:['ساعت در حال زنگ زدن است','Alarm ringing'],
+ snoozed:['زنگ به تعویق افتاد','Alarm snoozed'],
+ inactive:['این زنگ دیگر فعال نیست.','This alarm is no longer active.'],
+ removeAlarm:['این زنگ حذف شود؟','Delete this alarm?'],
+ pin:['کد ورود را بررسی کنید','Check the PIN shown on the clock.'],
+ expired:['ورود مجدد لازم است','Please sign in again.'],
+ size:['حجم نامعتبر','Invalid request size.'],
+ invalid:['تنظیمات نامعتبر است','Check your settings.'],
+ credentials:['نام یا رمز شبکه معتبر نیست','Check your network name and password.'],
+ saveError:['ذخیره تنظیمات انجام نشد','Could not save settings.'],
+ wifiError:['ذخیره شبکه انجام نشد','Could not save the network.'],
+ restart:['ذخیره شد. پس از راه‌اندازی دوباره، دکمهٔ صفحه را ۵ ثانیه نگه دارید.','Saved. After restart, hold PAGE for 5 seconds for the address and PIN.'],
+ saved:['تنظیمات ذخیره شد','Settings saved.'],
+ badPin:['کد ورود نامعتبر است','Incorrect PIN.'],
+ fileSize:['اندازه فایل مناسب نیست','Invalid firmware size.'],
+ flashError:['آماده‌سازی حافظه ناموفق بود','Could not prepare flash memory.'],
+ transfer:['انتقال ناموفق بود','Upload failed.'],
+ image:['فایل برنامه معتبر نیست','Invalid firmware file.'],
+ installed:['دریافت کامل شد. دستگاه دوباره روشن می‌شود.','Upload complete. The clock will restart.'],
+ empty:['یک صفحه یا بیشتر انتخاب کنید','Select at least one page.'],
+ network:['ارتباط با ساعت برقرار نشد. اتصال را بررسی کنید.','Cannot reach the clock. Check your connection.'],
+ choose:['فایل bin را انتخاب کنید','Choose a .bin file.'],
+ lost:['اتصال قطع شد. نمایشگر را بررسی کنید.','Connection lost. Check the clock display.'],
+ change:['شبکه تغییر کند و دستگاه راه‌اندازی مجدد شود؟','Change the network and restart the clock?'],
+ install:['نصب برنامه و راه‌اندازی مجدد انجام شود؟','Install the firmware and restart the clock?']
+}
+let key='', timer, lang='fa', cities={}, message=''
+const tr=pair=>pair[lang==='en'?1:0]
+const text=code=>tr(messages[code]||messages.network)
+function notice(code){
+ clearTimeout(timer)
+ message=code
+ $('msg').textContent=code?text(code):''
+ timer=setTimeout(()=>{message='';$('msg').textContent=''},7000)
+}
+const week=[['یکشنبه','Sunday','یک','Sun'],['دوشنبه','Monday','دو','Mon'],['سه‌شنبه','Tuesday','سه','Tue'],['چهارشنبه','Wednesday','چهار','Wed'],['پنجشنبه','Thursday','پنج','Thu'],['جمعه','Friday','جمعه','Fri'],['شنبه','Saturday','شنبه','Sat']]
+let state='idle',pollTimer
+function updateAlarmLabels(){
+ for(const row of $('alarms').children){
+  row.querySelector('input[type=time]').setAttribute('aria-label',tr(['زمان زنگ','Alarm time']))
+  for(const b of row.querySelectorAll('.days button')){
+   const day=week[b.value]
+   b.textContent=day[lang==='fa'?2:3]
+   b.title=day[lang==='fa'?0:1]
+   b.setAttribute('aria-label',b.title)
+  }
+ }
+ if(state!=='idle')$('alarmTitle').textContent=text(state)
+ $('stop').textContent=state==='snoozed'?tr(['لغو تعویق','Cancel snooze']):tr(['قطع زنگ','Stop'])
+}
+function addAlarm(a={minute:420,days:127,enabled:true}){
+ if($('alarms').childElementCount>=10)return
+ const row=document.createElement('div')
+ row.className='alarm'
+ row.innerHTML='<div class="alarmTop"><input required type="time" dir="ltr"><label><input type="checkbox" role="switch"><span data-en="On">فعال</span></label><button type="button" data-en="Delete">حذف</button></div><div class="days"></div>'
+ const [time,on]=row.querySelectorAll('input')
+ time.value=[Math.floor(a.minute/60),a.minute%60].map(n=>String(n).padStart(2,'0')).join(':')
+ on.checked=a.enabled
+ row.querySelector('button').onclick=()=>{
+  if(confirm(text('removeAlarm'))){row.remove();$('addAlarm').disabled=false}
+ }
+ for(const i of [6,0,1,2,3,4,5]){
+  const b=document.createElement('button')
+  b.type='button';b.value=i
+  b.setAttribute('aria-pressed',String(!!(a.days&(1<<i))))
+  b.onclick=()=>b.setAttribute('aria-pressed',String(b.getAttribute('aria-pressed')!=='true'))
+  row.querySelector('.days').append(b)
+ }
+ $('alarms').append(row)
+ $('addAlarm').disabled=$('alarms').childElementCount>=10
+}
+function readAlarms(){
+ return Array.from($('alarms').children,row=>{
+  const [time,on]=row.querySelectorAll('input')
+  const [h,m]=time.value.split(':').map(Number)
+  let days=0
+  for(const b of row.querySelectorAll('.days [aria-pressed=true]'))days|=1<<Number(b.value)
+  return {minute:h*60+m,days,enabled:on.checked}
+ })
+}
+$('addAlarm').onclick=()=>{addAlarm();translate()}
+let snoozeUntil=0
+function showCountdown(){
+ const left=Math.max(0,Math.ceil((snoozeUntil-performance.now())/1000))
+ const value=left&&state==='snoozed'?clockText(left):''
+ if($('countdown').textContent!==value)$('countdown').textContent=value
+}
+setInterval(showCountdown,500)
+async function checkAlarm(action=''){
+ clearTimeout(pollTimer)
+ if($('app').hidden)return
+ try{
+  const r=await fetch('/alarm'+action,{method:action?'POST':'GET',headers:{'X-Clock-Key':key},cache:'no-store'})
+  if(r.status===403){$('app').hidden=true;$('login').hidden=false;notice('expired');return}
+  if(!r.ok)throw Error(await r.text())
+  if(!action){
+   state=await r.text()
+   snoozeUntil=performance.now()+1000*Number(r.headers?.get('X-Snooze-Seconds')||0)
+   showCountdown()
+   $('alarmNow').hidden=state==='idle'
+   $('snooze').hidden=state!=='ringing'
+   updateAlarmLabels()
+  }
+ }catch(err){if(action)notice(err.message)}
+ clearTimeout(pollTimer)
+ pollTimer=setTimeout(()=>checkAlarm(),action?250:3000)
+}
+$('stop').onclick=()=>checkAlarm('/stop')
+$('snooze').onclick=()=>checkAlarm('/snooze')
+let nearby=[],scanStatus='',scanning=false
+function renderNetworks(){
+ const select=$('networks'),previous=select.value
+ const options=[new Option(tr(['حفظ شبکهٔ فعلی','Keep current network']),'')]
+ nearby.forEach((net,i)=>{
+  const kind=net.secured?'🔒':tr(['باز','Open'])
+  const option=new Option(net.name+'  ·  '+kind+'  ·  '+net.signal+' dBm',String(i))
+  option.dir='auto'
+  options.push(option)
+ })
+ options.push(new Option(tr(['شبکهٔ مخفی…','Hidden network…']),'manual'))
+ select.replaceChildren(...options)
+ select.value=previous
+ $('scanStatus').textContent=scanStatus?text(scanStatus):''
+}
+function networkChanged(){
+ const value=$('networks').value, manual=value==='manual'
+ const secured=!!value&&!manual&&nearby[+value].secured
+ $('manualName').hidden=!manual
+ $('ssid').required=manual
+ $('networkKey').hidden=!manual&&!secured
+ $('pass').required=secured
+ $('pass').value=''
+ $('ssid').value=''
+}
+$('networks').onchange=networkChanged
+async function scanWifi(){
+ if(scanning||$('app').hidden)return
+ scanning=true
+ $('rescan').disabled=true
+ scanStatus='scanning'
+ $('scanStatus').textContent=text(scanStatus)
+ try{
+  for(let i=0;i<16;i++){
+   if(i)await new Promise(resolve=>setTimeout(resolve,650))
+   const r=await fetch('/networks',{method:i?'GET':'POST',headers:{'X-Clock-Key':key},cache:'no-store',signal:AbortSignal.timeout(8000)})
+   if(r.status===403){$('app').hidden=true;$('login').hidden=false;notice('expired');return}
+   if(r.status===202)continue
+   if(!r.ok)throw Error()
+   const list=await r.json()
+   const select=$('networks'),value=select.value
+   const previous=value&&value!=='manual'?nearby[+value]:null
+   nearby=list.sort((a,b)=>b.signal-a.signal)
+   scanStatus=nearby.length?'':'noNetworks'
+   renderNetworks()
+   if(previous){
+    const index=nearby.findIndex(n=>n.name===previous.name&&n.secured===previous.secured)
+    select.value=index<0?'':String(index)
+    if(index<0)networkChanged()
+   }
+   return
+  }
+  throw Error()
+ }catch{scanStatus='scanFailed'}
+ finally{
+  $('scanStatus').textContent=scanStatus?text(scanStatus):''
+  $('rescan').disabled=false
+  scanning=false
+ }
+}
+$('wifi').ontoggle=()=>{if($('wifi').open)scanWifi()}
+$('rescan').onclick=scanWifi
+function translate(){
+ renderNetworks()
+ document.documentElement.lang=lang
+ document.documentElement.dir=lang==='fa'?'rtl':'ltr'
+ $('language').value=lang
+ document.querySelectorAll('[data-en]').forEach(el=>{
+  if(!el.dataset.fa)el.dataset.fa=el.textContent
+  el.textContent=el.dataset[lang]
+ })
+ const collator=new Intl.Collator(lang)
+ for(const select of document.querySelectorAll('#city,#world select')){
+  const value=select.value
+  const options=Array.from(select.options)
+  for(const opt of options)opt.textContent=cities[lang][opt.value]
+  options.sort((a,b)=>collator.compare(a.text,b.text))
+  select.replaceChildren(...options)
+  select.value=value
+ }
+ Array.from($('world').children).forEach((el,i)=>el.setAttribute('aria-label',tr(['شهر ','City '])+(i+1)))
+ for(const row of $('pages').children){
+  const name=tr(labels[row.querySelector('input').value])
+  row.querySelector('span').textContent=name
+  row.querySelector('.seconds').setAttribute('aria-label',name+' • '+tr(['ثانیه','seconds']))
+  row.querySelector('small').textContent=tr(['ثانیه','sec'])
+  const [up,down]=row.querySelectorAll('button')
+  up.setAttribute('aria-label',tr(['بالا','Move up'])+' • '+name)
+  down.setAttribute('aria-label',tr(['پایین','Move down'])+' • '+name)
+ }
+ updateAlarmLabels()
+ if(message)$('msg').textContent=text(message)
+}
+try{if(localStorage.getItem('clock.language')==='en')lang='en'}catch{}
+$('language').onchange=()=>{
+ lang=$('language').value
+ try{localStorage.setItem('clock.language',lang)}catch{}
+ translate()
+}
+translate()
+$('choose').onclick=()=>$('file').click()
+$('file').onchange=()=>{$('filename').textContent=$('file').files[0]?.name||''}
+async function config(data){
+ const r=await fetch('/config',{method:data?'POST':'GET',headers:{'X-Clock-Key':key},body:data?JSON.stringify(data):undefined})
+ if(!r.ok){if(r.status===403){$('app').hidden=true;$('login').hidden=false}throw Error(await r.text())}
+ return data?r.text():r.json()
+}
+let originalDns=''
+$('dnsMode').onchange=()=>{
+ const manual=$('dnsMode').value==='manual'
+ $('dnsFields').hidden=!manual
+ $('dns1').required=manual
+}
+function validDns(ip){
+ const parts=ip.split('.')
+ return parts.length===4&&parts.every(v=>/^(0|[1-9][0-9]{0,2})$/.test(v)&&+v<=255)&&
+  +parts[0]>0&&+parts[0]!==127&&+parts[0]<224
+}
+$('phoneTime').onclick=async()=>{
+ try{
+  const r=await fetch('/time',{method:'POST',headers:{'X-Clock-Key':key,'X-Clock-Time':String(Math.floor(Date.now()/1000))}})
+  notice(await r.text())
+  if(r.ok)$('timeRecovery').hidden=true
+ }catch{notice('network')}
+}
+let zoom=10
+function renderMap(){
+ if(!$('chooseMap').open||$('app').hidden)return
+ const tiles=$('tiles'),lat=$('lat').valueAsNumber,lon=$('lon').valueAsNumber
+ tiles.replaceChildren()
+ $('mapError').hidden=false
+ tiles.onclick=null
+ if(!(Math.abs(lat)<=85.05112878&&Math.abs(lon)<=180))return
+ const n=2**zoom,size=n*256,w=tiles.clientWidth,h=tiles.clientHeight
+ const left=(lon+180)/360*size-w/2
+ const top=(1-Math.asinh(Math.tan(lat*Math.PI/180))/Math.PI)*size/2-h/2
+ $('mapError').hidden=true
+ $('zoomIn').disabled=zoom>=18
+ $('zoomOut').disabled=zoom<=2
+ for(let x=Math.floor(left/256);x*256<left+w;x++){
+  for(let y=Math.max(0,Math.floor(top/256));y<n&&y*256<top+h;y++){
+   const img=new Image()
+   img.alt=''
+   img.style.left=(x*256-left)+'px';img.style.top=(y*256-top)+'px'
+   img.onerror=()=>{if(img.isConnected)$('mapError').hidden=false}
+   img.src='https://tile.openstreetmap.org/'+zoom+'/'+((x+n)%n)+'/'+y+'.png'
+   tiles.append(img)
+  }
+ }
+ tiles.onclick=e=>{
+  if(!$('mapError').hidden)return
+  const rect=tiles.getBoundingClientRect()
+  const x=(left+e.clientX-rect.left)/size,y=(top+e.clientY-rect.top)/size
+  if(y<0||y>1)return
+  $('placeName').value=''
+  $('lat').value=(Math.atan(Math.sinh(Math.PI*(1-2*y)))*180/Math.PI).toFixed(5)
+  $('lon').value=((x-Math.floor(x))*360-180).toFixed(5)
+  renderMap()
+ }
+}
+$('chooseMap').ontoggle=renderMap
+$('zoomIn').onclick=()=>{zoom=Math.min(18,zoom+1);renderMap()}
+$('zoomOut').onclick=()=>{zoom=Math.max(2,zoom-1);renderMap()}
+$('lat').oninput=$('lon').oninput=()=>{$('placeName').value=''}
+$('lat').onchange=$('lon').onchange=renderMap
+window.addEventListener('resize',renderMap)
+function clockText(minutes){
+ return [Math.floor(minutes/60),minutes%60].map(n=>String(n).padStart(2,'0')).join(':')
+}
+$('dimMode').onchange=()=>{
+ const hidden=$('dimMode').selectedIndex!==2
+ $('dimTimes').hidden=hidden
+ $('dimStart').disabled=$('dimEnd').disabled=hidden
+}
+$('sleepEnabled').onchange=()=>{
+ const hidden=!$('sleepEnabled').checked
+ $('sleepTimes').hidden=hidden
+ $('sleepStart').disabled=$('sleepEnd').disabled=hidden
+}
+function draw(c){
+ $('dayLevel').value=c.dayLevel??100
+ $('nightLevel').value=c.nightLevel??12
+ $('sleepEnabled').checked=!!c.sleepEnabled
+ $('sleepStart').value=clockText(c.sleepStart??1380)
+ $('sleepEnd').value=clockText(c.sleepEnd??420)
+ $('sleepEnabled').onchange()
+ $('dimMode').selectedIndex=c.dimMode??0
+ $('dimStart').value=clockText(c.dimStart??1320)
+ $('dimEnd').value=clockText(c.dimEnd??420)
+ $('dimMode').onchange()
+ $('chooseMap').open=false
+ $('placeName').value=c.placeName||''
+ $('lat').value=c.latitude??35.69
+ $('lon').value=c.longitude??51.39
+ const dns=c.dns||['','']
+ originalDns=dns.join(',')
+ $('dns1').value=dns[0];$('dns2').value=dns[1]
+ $('dnsMode').value=dns[0]?'manual':'auto'
+ $('dnsMode').onchange()
+ $('timeRecovery').hidden=c.timeReady!==false
+ $('wifi').open=false
+ $('networks').value=''
+ nearby=[];scanStatus=''
+ networkChanged()
+ $('alarms').replaceChildren()
+ $('addAlarm').disabled=false
+ for(const a of c.alarms||[])addAlarm(a)
+ cities={fa:c.cities,en:c.citiesEn}
+ function fill(el,i){el.replaceChildren(...c.cities.map((text,k)=>new Option(text,k,false,i===k)))}
+ fill($('city'),c.city);$('interval').value=c.interval;$('theme').selectedIndex=c.theme
+ $('world').replaceChildren();$('pages').replaceChildren()
+ c.world.forEach((v,i)=>{const s=document.createElement('select');fill(s,v);$('world').append(s)})
+ for(const i of [...c.pages,...labels.map((_,k)=>k).filter(k=>!c.pages.includes(k))]){
+  const row=document.createElement('div');row.className='row'
+  row.innerHTML='<label><input type="checkbox" value="'+i+'"><span></span></label><button type="button" aria-label="بالا">↑</button><button type="button" aria-label="پایین">↓</button>'
+  row.querySelector('input').checked=c.pages.includes(i)
+  const timing=document.createElement('div')
+  timing.className='timing'
+  timing.innerHTML='<input type="number" class="seconds" min="3" max="300" inputmode="numeric" required><small></small>'
+  timing.firstElementChild.value=c.durations?.[i]??c.interval
+  row.querySelector('button').before(timing)
+  const [up,down]=row.querySelectorAll('button')
+  up.onclick=()=>row.previousElementSibling?.before(row)
+  down.onclick=()=>row.nextElementSibling?.after(row)
+  $('pages').append(row)
+ }
+ translate()
+}
+$('login').onsubmit=async e=>{
+ e.preventDefault();key=$('pin').value
+ try{draw(await config());notice('');$('login').hidden=true;$('app').hidden=false;$('pin').value='';checkAlarm()}
+ catch(err){notice(err.message)}
+}
+$('applyTime').onclick=()=>{
+ if(!$('interval').reportValidity())return
+ for(const field of document.querySelectorAll('#pages .seconds'))field.value=$('interval').value
+}
+$('settings').onsubmit=async e=>{
+ e.preventDefault()
+ const dayLevel=$('dayLevel').valueAsNumber,nightLevel=$('nightLevel').valueAsNumber
+ if(nightLevel>dayLevel)return notice('levelError')
+ const sleepEnabled=$('sleepEnabled').checked
+ let sleepStart=$('sleepStart').valueAsNumber/60000,sleepEnd=$('sleepEnd').valueAsNumber/60000
+ if(!Number.isInteger(sleepStart)||!Number.isInteger(sleepEnd)||sleepStart===sleepEnd){
+  if(sleepEnabled)return notice('dimError')
+  sleepStart=1380;sleepEnd=420
+ }
+ const dimMode=$('dimMode').selectedIndex
+ let dimStart=$('dimStart').valueAsNumber/60000,dimEnd=$('dimEnd').valueAsNumber/60000
+ if(!Number.isInteger(dimStart)||!Number.isInteger(dimEnd)||dimStart===dimEnd){
+  if(dimMode===2)return notice('dimError')
+  dimStart=1320;dimEnd=420
+ }
+ const alarms=readAlarms()
+ if(alarms.some(a=>!a.days))return notice('days')
+ const pages=Array.from(document.querySelectorAll('#pages input:checked'),x=>+x.value)
+ if(!pages.length)return notice('empty')
+ const durations=[]
+ for(const row of $('pages').children){
+  const field=row.querySelector('.seconds')
+  if(!field.reportValidity())return
+  durations[+row.querySelector('input[type=checkbox]').value]=field.valueAsNumber
+ }
+ const selected=$('networks').value
+ const ssid=selected==='manual'?$('ssid').value:selected?nearby[+selected].name:''
+ const pass=$('networkKey').hidden?'':$('pass').value
+ const manual=$('dnsMode').value==='manual'
+ const dns=manual?[$('dns1').value.trim(),$('dns2').value.trim()]:['','']
+ if(manual&&(!validDns(dns[0])||(dns[1]&&!validDns(dns[1]))))return notice('badDns')
+ if((ssid||dns.join(',')!==originalDns)&&!confirm(text(ssid?'change':'dnsRestart')))return
+ try{
+ notice(await config({dayLevel,nightLevel,sleepEnabled,sleepStart,sleepEnd,dimMode,dimStart,dimEnd,placeName:$('placeName').value.trim(),latitude:$('lat').valueAsNumber,longitude:$('lon').valueAsNumber,dns,alarms,city:+$('city').value,theme:$('theme').selectedIndex,interval:+$('interval').value,durations,world:Array.from($('world').children,x=>+x.value),pages,ssid,pass}))
+ $('networks').value='';networkChanged()
+ }catch(err){notice(err.message)}
+}
+$('ota').onclick=()=>{
+ const f=$('file').files[0]
+ if(!f||!f.name.toLowerCase().endsWith('.bin'))return notice('choose')
+ if(!confirm(text('install')))return
+ const x=new XMLHttpRequest()
+ x.open('POST','/update');x.setRequestHeader('X-Clock-Key',key)
+ $('ota').disabled=true;$('bar').hidden=false;$('bar').value=0
+ x.upload.onprogress=e=>{if(e.lengthComputable)$('bar').value=100*e.loaded/e.total}
+ x.onloadend=()=>{$('ota').disabled=false;notice(x.responseText||'lost')}
+ x.send(f)
+}
+</script>
+</html>
