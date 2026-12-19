@@ -12,7 +12,7 @@ A portrait 128×160 ST7735 desk clock with a Persian/English mobile panel, 155 c
 
 1. Wire an ESP32-WROOM-32 development board as shown below. Use a portrait ST7735 and a board with 4 MB flash. Install PlatformIO.
 2. Run `pio run -e esp32dev` and then `pio run -e esp32dev -t upload --upload-port COM5`. Replace COM5 with your serial port. A first installation needs a USB flash.
-3. Join **MultiClock-Setup** using the password shown on the LCD. Open the displayed HTTP address, enter the four-digit PIN and choose a 2.4 GHz Wi-Fi network. After connection, find the panel IP and PIN on the Room page or hold PAGE for five seconds.
+3. Join **MultiClock-Setup** using the password shown on the LCD. Open the displayed HTTP address, enter the four-digit PIN and choose a 2.4 GHz Wi-Fi network. After connection, find the panel IP and PIN on Time Sync or Room, or hold PAGE for five seconds.
 4. Keep the device on a trusted LAN. The panel uses HTTP. Disable Room in the page rotation to hide credentials during normal use. Never publish your local Wi-Fi headers, firmware or flash backups.
 
 | Connection | GPIO |
@@ -27,13 +27,15 @@ The public build generates a setup password at boot. For a fixed local password 
 ## راه‌اندازی فارسی
 
 نسخهٔ عمومی برای شبکهٔ راه‌اندازی در هر بار روشن‌شدن رمز تازه تولید می‌کند. برای رمز ثابت محلی از فایل اختیاری بالا استفاده کنید. رمز خانگی روی نمایشگر نشان داده نمی‌شود.
+[پیش‌نمایش صفحهٔ همگام‌سازی با و بدون دادهٔ حسگر](time-sync.png)
+
 ## اولین نصب
 
 ۱. برد esp32dev با فلش ۴ مگابایتی و نمایشگر ST7735 با ابعاد ۱۲۸×۱۶۰ در حالت عمودی در نظر گرفته شده است. پایه‌های CS، DC و RST به‌ترتیب ۵، ۲ و ۴ هستند. نور پس‌زمینه روی GPIO 15 با کانال صفر و PWM هشت‌بیتی ۵ کیلوهرتز با روشنایی عادی کامل و حالت کم‌نور ۱۲٪ کار می‌کند. پایهٔ دادهٔ DHT11 به GPIO 19 وصل است و GPIO 21 برای LED خارجی استفاده می‌شود. در esp32dev پایهٔ SCK شمارهٔ ۱۸ و MOSI شمارهٔ ۲۳ است. در platformio.ini جهت عمودی با LCD_ROTATION=0 تنظیم شده است. اگر نمایشگر وارونه بود مقدار ۲ را جایگزین کنید. مقدار پیش‌فرض LCD_TAB برابر INITR_BLACKTAB است. اگر تصویر جابه‌جا بود یا قرمز و آبی جابه‌جا بودند، متناسب با مدل ماژول INITR_GREENTAB یا INITR_REDTAB را بررسی کنید. پس از تغییر، بیلد مجدد لازم است.
 ۲. پورت COM5 را در platformio.ini با پورت واقعی تطبیق دهید. در PlatformIO ابتدا Build و سپس Upload را از طریق USB انجام دهید. به دلیل تغییر جدول پارتیشن‌ها، نصب اولیه به آپلود کامل نیاز دارد. قبل از تغییر جدول پارتیشن از اطلاعات مورد نیاز در فایل‌سیستم قدیمی نسخهٔ پشتیبان بگیرید.
 ۳. دستگاه شبکهٔ ذخیره‌شده را امتحان می‌کند. در صورت نبود تنظیمات، از فایل محلی اختیاری include/WifiLocal.h استفاده می‌کند. این فایل در git ثبت نمی‌شود، اما محتوای آن در صورت وجود در فریمور کامپایل می‌شود. فایل باینری خصوصی را منتشر نکنید. برای ساخت بدون رمز از پیش تعیین‌شده فایل محلی را پیش از بیلد کنار بگذارید.
 ۴. اگر اتصال اولیه تا ۲۰ ثانیه انجام نشد، به وای‌فای MultiClock-Setup وصل شوید. در حالت Wi-Fi Setup نام شبکه و رمز آن، آدرس پنل و کد چهاررقمی به صورت خودکار روی ساعت نمایش داده می‌شوند. روی موبایل اتصال به شبکهٔ بدون اینترنت را حفظ کنید. آدرس HTTP روی ساعت را در مرورگر وارد کنید و با کد ۴ رقمی Panel PIN وارد شوید. بخش «تغییر شبکهٔ وای‌فای» را باز کنید. ساعت شبکه‌های ۲٫۴ گیگاهرتزی اطراف را جست‌وجو می‌کند و فهرست را به‌ترتیب قدرت سیگنال نشان می‌دهد. شبکه را انتخاب کنید، در صورت نیاز رمز را وارد کنید و ذخیره را بزنید. برای به‌روزرسانی فهرست، «جست‌وجوی مجدد» را بزنید. برای ورود دستی نام، «شبکهٔ مخفی» را انتخاب کنید.
-۵. پس از اتصال، موبایل و ساعت باید روی یک شبکه باشند و ارتباط بین دستگاه‌ها مجاز باشد. کد در صفحهٔ اتاق و در صفحهٔ اختصاصی شبکه با نگه داشتن PAGE به مدت ۵ ثانیه دیده می‌شود و تا راه‌اندازی مجدد معتبر است. هرکس که به شبکهٔ محلی دسترسی دارد و کد را می‌بیند می‌تواند وارد پنل شود. برای پنهان ماندن IP و PIN در چرخش عادی، صفحهٔ اتاق را غیرفعال کنید.
+۵. پس از اتصال، موبایل و ساعت باید روی یک شبکه باشند و ارتباط بین دستگاه‌ها مجاز باشد. کد در صفحهٔ همگام‌سازی زمان (Time Sync)، صفحهٔ اتاق و در صفحهٔ اختصاصی شبکه با نگه داشتن PAGE به مدت ۵ ثانیه دیده می‌شود و تا راه‌اندازی مجدد معتبر است. هرکس که به شبکهٔ محلی دسترسی دارد و کد را می‌بیند می‌تواند وارد پنل شود. برای پنهان ماندن IP و PIN در چرخش عادی، صفحهٔ اتاق را غیرفعال کنید.
 
 ## دکمه‌ها و نور
 

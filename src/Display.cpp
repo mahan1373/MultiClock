@@ -323,6 +323,12 @@ void indoorPage(const Indoor::Reading& room) {
   text(8,144,8,"Panel PIN",p.muted,Left);
   text(120,145,14,WifiConnection::pin(),p.mint,Right);
 }
+void syncAccess() {
+  card(119,26);
+  text(11,136,8,"Panel PIN",p.muted,Left);
+  text(116,139,14,WifiConnection::pin(),p.mint,Right);
+  center(157,8,WifiConnection::address().c_str(),p.blue);
+}
 void status(const tm& t,int city,int progress,bool ringing,bool pairing,const Indoor::Reading& room) {
   bool ap=WifiConnection::setupMode();
   const char* title=progress>=0?"UPDATE":ringing?"ALARM":pairing?(ap?"WI-FI":"SETUP"):"TIME SYNC";
@@ -336,8 +342,7 @@ void status(const tm& t,int city,int progress,bool ringing,bool pairing,const In
     snprintf(b,sizeof b,"Humidity  %.0f%%",room.humidity);
     center(79,8,b,p.blue);
     center(108,10,"Syncing time",p.ink);
-    center(136,8,"Hold PAGE 5s",p.mint);
-    center(151,7,"for network and PIN",p.muted);
+    syncAccess();
     return;
   }
   screen.fillCircle(64,57,34,p.tile);
@@ -355,8 +360,7 @@ void status(const tm& t,int city,int progress,bool ringing,bool pairing,const In
     if(progress>=0) {
       center(134,8,"Keep power connected",p.muted);
     } else {
-      center(136,8,"Hold PAGE 5s",p.mint);
-      center(151,7,"for network and PIN",p.muted);
+      syncAccess();
     }
   } else if(ringing) {
     bell(64,56,11,p.orange);
