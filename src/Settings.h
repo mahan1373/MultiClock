@@ -31,6 +31,10 @@ struct Settings {
   int alarmCount=0;
   int city = 0, world[4] = {5,7,9,10};
   int theme = 0, interval = 10, count = PageCount;
+  bool nightAt(int hour) const {
+    // A negative hour means that the clock is still waiting for sync.
+    return theme==2 || (theme==0 && (hour<7 || hour>=19));
+  }
   enum { Normal, Dim, Scheduled };
   int dimMode=Normal,dimStart=22*60,dimEnd=7*60;
   int dayLevel=100,nightLevel=12,sleepStart=23*60,sleepEnd=7*60;

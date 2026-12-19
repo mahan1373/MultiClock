@@ -40,6 +40,12 @@ int main(int argc,char** argv) {
   assert(button.update(true,20)==Button::Press);
   assert(button.update(true,21)==Button::Idle);
   Settings dim;
+  assert(dim.nightAt(-1) && dim.nightAt(6) && !dim.nightAt(7));
+  assert(!dim.nightAt(18) && dim.nightAt(19));
+  dim.theme=1;
+  assert(!dim.nightAt(-1) && !dim.nightAt(23));
+  dim.theme=2;
+  assert(dim.nightAt(12));
   assert(!dim.dimAt(0));
   dim.dimMode=Settings::Dim;
   assert(dim.dimAt(-1));
@@ -53,6 +59,7 @@ int main(int argc,char** argv) {
   dim.encode(lights);
   Settings restored;
   assert(restored.decode(lights.as<JsonVariantConst>()) && restored.dimAt(77));
+  assert(restored.theme==2 && restored.nightAt(12));
   assert(restored.dayLevel==75 && restored.nightLevel==8);
   assert(!restored.sleepAt(-1) && !restored.sleepAt(1379) && restored.sleepAt(1380));
   assert(restored.sleepAt(419) && !restored.sleepAt(420));

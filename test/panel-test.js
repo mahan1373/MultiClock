@@ -37,6 +37,11 @@
  $('pin').value='0123'
  await $('login').onsubmit(event)
  check(!$('app').hidden && $('pages').children.length===10,'login')
+ check($('settings').elements.lcdTheme.value==='0','auto theme loaded')
+ document.querySelector('#theme input[value="1"]').click()
+ await $('settings').onsubmit(event)
+ check(sent.theme===1 && sent.dimMode===0,'day theme independent of dimming')
+ sent=null
  check($('dimTimes').hidden && $('dimMode').selectedIndex===0,'default lighting')
  $('dimMode').selectedIndex=2
  $('dimMode').onchange()
@@ -131,11 +136,11 @@
  $('pages').children[0].querySelectorAll('button')[1].click()
  $('pages').children[2].querySelector('input').checked=false
  $('interval').value='15'
- $('theme').selectedIndex=2
+ document.querySelector('#theme input[value="2"]').click()
  $('city').value='2'
  switchTo('fa')
  check(document.documentElement.dir==='rtl'&&$('city').selectedOptions[0].text==='لندن','Persian city')
- check($('pages').textContent.includes('ساعت عقربه‌ای')&&$('theme').selectedIndex===2,'Persian settings')
+ check($('pages').textContent.includes('ساعت عقربه‌ای')&&$('settings').elements.lcdTheme.value==='2','Persian settings')
  check(document.documentElement.scrollWidth<=innerWidth,'Persian width')
  switchTo('en')
  check($('city').value==='2'&&$('interval').value==='15','preserve edits')

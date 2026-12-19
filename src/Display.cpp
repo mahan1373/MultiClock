@@ -381,8 +381,8 @@ void status(const tm& t,int city,int progress,bool ringing,bool pairing,const In
 }
 }
 
-void Display::network(const char* ssid,const char* gateway,int signal) {
-  theme(true);
+void Display::network(const char* ssid,const char* gateway,int signal,bool night) {
+  theme(night);
   bool ap=WifiConnection::setupMode();
   char b[40];
   center(13,9,ap?"WI-FI SETUP":"NETWORK",p.mint);
@@ -416,7 +416,7 @@ bool Display::begin() { return screen.getBuffer() && Lcd::begin(); }
 void Display::render(const Settings& cfg,const Feeds::Data& data,int index,time_t utc,bool pairing,int progress,bool ringing,const Indoor::Reading& room,int remaining) {
   bool ready=clockReady(utc);
   tm t=ready?localClock(utc,cfg.city):tm{};
-  bool night=cfg.theme==2 || (!cfg.theme && (!ready || t.tm_hour<7 || t.tm_hour>=19));
+  bool night=cfg.nightAt(ready?t.tm_hour:-1);
   theme(night);
   if(progress>=0 || ringing || pairing || !ready) status(t,cfg.city,progress,ringing,pairing,room);
   else if(cfg.pages[index]==FourDay) {

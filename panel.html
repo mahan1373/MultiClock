@@ -47,6 +47,17 @@ header{flex-wrap:wrap;gap:10px}#language{width:auto;margin-inline-start:auto;dir
 #mapBox a{position:absolute;bottom:0;right:0;background:#142437;font-size:12px;padding:1px 5px}
 #marker{position:absolute;left:50%;top:50%;transform:translate(-50%,-50%);width:18px;height:18px;border:3px solid white;background:#ed4c35;border-radius:50%;box-shadow:0 1px 5px #0009;pointer-events:none}
 #location .grid label{min-width:0}
+#theme{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px}
+#theme label{position:relative;cursor:pointer}
+#theme input{position:absolute;width:1px;height:1px;min-height:0;opacity:0;margin:0}
+#theme .choice{display:grid;justify-items:center;gap:4px;padding:8px 0;border-radius:12px;background:#233951;border:2px solid transparent;font-size:15px}
+#theme input:checked+.choice{border-color:#75e4c4;color:#75e4c4;background:#123b40}
+#theme input:focus-visible+.choice{outline:2px solid white;outline-offset:2px}
+#theme .sample{display:grid;place-items:center;width:78%;height:38px;border-radius:8px;font:bold 16px Arial;direction:ltr}
+#theme .day{background:#eff5fb;color:#102334}
+#theme .night{background:#0b1726;color:#68f4d0}
+#theme .auto{background:linear-gradient(90deg,#eff5fb 50%,#0b1726 50%);color:#006a59}
+#theme .auto b{background:linear-gradient(90deg,#102334 50%,#68f4d0 50%);background-clip:text;-webkit-background-clip:text;color:transparent}
 </style>
 <header><svg width="48" height="48" viewBox="0 0 48 48" fill="none" stroke="#75e4c4" stroke-width="3" stroke-linecap="round"><circle cx="24" cy="24" r="20"/><path d="M24 11v13l10 6"/></svg><div><h1><span data-en="My clock">ساعت من</span></h1><small><span data-en="Display and connection">تنظیمات نمایشگر و اتصال</span></small></div><select id="language" aria-label="زبان / Language"><option value="fa" lang="fa">فارسی</option><option value="en" lang="en">English</option></select></header>
 <form id="login"><section>
@@ -71,10 +82,18 @@ header{flex-wrap:wrap;gap:10px}#language{width:auto;margin-inline-start:auto;dir
 <button type="button" id="addAlarm" data-en="+ Add alarm">＋ افزودن زنگ</button>
 <button style="margin-top:10px" data-en="Save settings">ذخیرهٔ تنظیمات</button>
 </section>
-<section><h2><span data-en="Time and display">زمان و نمایشگر</span></h2>
+<section><h2><span data-en="Clock location">مکان ساعت</span></h2>
 <label><span data-en="Home city">شهر اصلی</span><select id="city"></select></label>
-<label><span data-en="Display theme">رنگ نمایشگر</span><select id="theme"><option data-en="Auto • Day from 07:00 to 19:00">خودکار • روز از ۷ تا ۱۹</option><option data-en="Day">روز</option><option data-en="Night">شب</option></select></label>
 <small><span data-en="Time syncs over the internet. Temperature is shown in degrees Celsius.">ساعت از اینترنت تنظیم می‌شود. دما بر حسب درجهٔ سانتی‌گراد است.</span></small></section>
+<section id="colorTheme">
+<h2 id="themeTitle" data-en="LCD color theme">تم رنگی نمایشگر</h2>
+<div id="theme" role="radiogroup" aria-labelledby="themeTitle">
+<label><input name="lcdTheme" type="radio" value="0" checked><span class="choice"><span class="sample auto" aria-hidden="true"><b>12:34</b></span><span data-en="Auto">خودکار</span></span></label>
+<label><input name="lcdTheme" type="radio" value="1"><span class="choice"><span class="sample day" aria-hidden="true">12:34</span><span data-en="Day">روز</span></span></label>
+<label><input name="lcdTheme" type="radio" value="2"><span class="choice"><span class="sample night" aria-hidden="true">12:34</span><span data-en="Night">شب</span></span></label>
+</div>
+<p data-en="Auto uses day colors from 07:00 to 19:00 in your home city. Brightness and sleep are set separately.">در حالت خودکار، از ۷ صبح تا ۷ عصر به وقت شهر اصلی تم روز و در بقیهٔ ساعات تم شب فعال است. روشنایی و خواب جداگانه تنظیم می‌شوند.</p>
+<button data-en="Save settings">ذخیرهٔ تنظیمات</button></section>
 <section id="lighting">
 <h2 data-en="Brightness and sleep">روشنایی و خواب</h2>
 <div class="grid">
@@ -492,7 +511,7 @@ function draw(c){
  for(const a of c.alarms||[])addAlarm(a)
  cities={fa:c.cities,en:c.citiesEn}
  function fill(el,i){el.replaceChildren(...c.cities.map((text,k)=>new Option(text,k,false,i===k)))}
- fill($('city'),c.city);$('interval').value=c.interval;$('theme').selectedIndex=c.theme
+ fill($('city'),c.city);$('interval').value=c.interval;$('settings').elements.lcdTheme.value=String(c.theme??0)
  $('world').replaceChildren();$('pages').replaceChildren()
  c.world.forEach((v,i)=>{const s=document.createElement('select');fill(s,v);$('world').append(s)})
  for(const i of [...c.pages,...labels.map((_,k)=>k).filter(k=>!c.pages.includes(k))]){
@@ -554,7 +573,7 @@ $('settings').onsubmit=async e=>{
  if(manual&&(!validDns(dns[0])||(dns[1]&&!validDns(dns[1]))))return notice('badDns')
  if((ssid||dns.join(',')!==originalDns)&&!confirm(text(ssid?'change':'dnsRestart')))return
  try{
- notice(await config({dayLevel,nightLevel,sleepEnabled,sleepStart,sleepEnd,dimMode,dimStart,dimEnd,placeName:$('placeName').value.trim(),latitude:$('lat').valueAsNumber,longitude:$('lon').valueAsNumber,dns,alarms,city:+$('city').value,theme:$('theme').selectedIndex,interval:+$('interval').value,durations,world:Array.from($('world').children,x=>+x.value),pages,ssid,pass}))
+ notice(await config({dayLevel,nightLevel,sleepEnabled,sleepStart,sleepEnd,dimMode,dimStart,dimEnd,placeName:$('placeName').value.trim(),latitude:$('lat').valueAsNumber,longitude:$('lon').valueAsNumber,dns,alarms,city:+$('city').value,theme:+$('settings').elements.lcdTheme.value,interval:+$('interval').value,durations,world:Array.from($('world').children,x=>+x.value),pages,ssid,pass}))
  $('networks').value='';networkChanged()
  }catch(err){notice(err.message)}
 }

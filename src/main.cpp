@@ -136,7 +136,9 @@ void loop() {
   if (Indoor::poll(room) || Feeds::poll(data) || redraw || last!=utc || lastProgress!=progress) {
     if (screen && !blank && (controls.network || (setupAP && !ringing && progress<0))) {
       String name=WifiConnection::setupMode()?"MultiClock-Setup":WiFi.SSID();
-      Display::network(name.length()?name.c_str():"Disconnected",WiFi.gatewayIP().toString().c_str(),WiFi.RSSI());
+      int hour=clockReady(utc)?localClock(utc,cfg.city).tm_hour:-1;
+      Display::network(name.length()?name.c_str():"Disconnected",WiFi.gatewayIP().toString().c_str(),
+                       WiFi.RSSI(),cfg.nightAt(hour));
     } else if (screen && !blank) Display::render(cfg,data,indexNow,utc,pairing,progress,ringing,room,remaining);
     last=utc;
     lastProgress=progress;
